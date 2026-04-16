@@ -1,0 +1,5 @@
+STUDENT_ID   NUMC 5   (KEY)
+NAME         CHAR 30
+COURSE       CHAR 20
+FEES         CURR 10
+JOIN_DATE    DATS

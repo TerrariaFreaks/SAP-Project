@@ -1,0 +1,33 @@
+CLASS zcl_student_handler DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+
+    TYPES: tt_student TYPE TABLE OF zstudent.
+
+    METHODS:
+      get_students
+        IMPORTING iv_course TYPE zstudent-course OPTIONAL
+        RETURNING VALUE(rt_student) TYPE tt_student.
+
+ENDCLASS.
+
+
+
+CLASS zcl_student_handler IMPLEMENTATION.
+
+  METHOD get_students.
+
+    IF iv_course IS INITIAL.
+      SELECT * FROM zstudent INTO TABLE rt_student.
+    ELSE.
+      SELECT * FROM zstudent
+        INTO TABLE rt_student
+        WHERE course = iv_course.
+    ENDIF.
+
+  ENDMETHOD.
+
+ENDCLASS.

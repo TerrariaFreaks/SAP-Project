@@ -1,0 +1,48 @@
+REPORT z_student_alv.
+
+DATA: lo_handler TYPE REF TO zcl_student_handler,
+      lt_student TYPE TABLE OF zstudent,
+      lo_alv     TYPE REF TO cl_salv_table.
+
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE text-001.
+
+PARAMETERS:
+  p_course TYPE zstudent-course.
+
+SELECTION-SCREEN END OF BLOCK b1.
+
+INITIALIZATION.
+  text-001 = 'Student Filter'.
+
+START-OF-SELECTION.
+
+  PERFORM get_data.
+  PERFORM show_alv.
+
+FORM get_data.
+
+  CREATE OBJECT lo_handler.
+  lt_student = lo_handler->get_students( p_course ).
+
+ENDFORM.
+
+FORM show_alv.
+
+  TRY.
+      cl_salv_table=>factory(
+        IMPORTING r_salv_table = lo_alv
+        CHANGING  t_table      = lt_student ).
+
+      lo_alv->get_functions( )->set_all( abap_true ).
+      lo_alv->get_columns( )->set_optimize( abap_true ).
+
+      lo_alv->get_display_settings( )->set_list_header(
+        'Student Management Report' ).
+
+      lo_alv->display( ).
+
+    CATCH cx_salv_msg INTO DATA(lx_msg).
+      MESSAGE lx_msg TYPE 'E'.
+  ENDTRY.
+
+ENDFORM.
